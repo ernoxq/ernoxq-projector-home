@@ -45,7 +45,7 @@ class FocusWatcher : AccessibilityService() {
         val nag = text.contains("detected a new version", true) || text.contains("Version update", true)
         if (!nag) return
         performGlobalAction(GLOBAL_ACTION_BACK)
-        if (pkg !in KEEP) {
+        if (pkg !in KEEP && !Hdmi.isProtected(this, pkg)) {
             val prefs = getSharedPreferences("home", MODE_PRIVATE)
             val set = prefs.getStringSet("quieted", emptySet())!!.toMutableSet()
             if (set.add(pkg)) {

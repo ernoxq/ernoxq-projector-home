@@ -148,6 +148,8 @@ object Adb {
     fun quietSystem(ctx: Context) {
         val pkg = ctx.packageName
         if (!shell(ctx, "cmd package set-home-activity $pkg/$pkg.MainActivity")) return
+        // The HDMI input first: whatever holds it is switched back on if an earlier clean-up took it.
+        Hdmi.restore(ctx, DEBLOAT)
         // Looking through every installed app is heavy: once per version is enough (switched-off apps stay off).
         val prefs0 = ctx.getSharedPreferences("home", Context.MODE_PRIVATE)
         val build = Updater.currentBuild(ctx)
@@ -164,7 +166,17 @@ object Adb {
                 val services = try { pm.getPackageInfo(ai.packageName, android.content.pm.PackageManager.GET_SERVICES).services } catch (_: Exception) { null }
                 hit = services?.any { it.name.contains("NfxAccessibility", true) } == true
             }
-            if (hit) nags += ai.packageName
+            if (!hit) continue
+            if (Hdmi.isProtected(ctx, ai.packageName)) {
+                // This app also runs the HDMI input (often the stock home): only its nag service goes off.
+                val services = try { pm.getPackageInfo(ai.packageName, android.content.pm.PackageManager.GET_SERVICES).services } catch (_: Exception) { null }
+                services?.filter { it.name.contains("nfx", true) }?.forEach { si ->
+                    shell(ctx, "pm disable --user 0 ${ai.packageName}/${si.name}") ||
+                        shell(ctx, "pm disable-user --user 0 ${ai.packageName}/${si.name}")
+                }
+                continue
+            }
+            nags += ai.packageName
         }
         val prefs = ctx.getSharedPreferences("home", Context.MODE_PRIVATE)
         val done = prefs.getStringSet("quieted", emptySet())!!.toMutableSet()
@@ -211,6 +223,7 @@ object Adb {
         val installed = ctx.packageManager.getInstalledApplications(0).filter { it.enabled }.map { it.packageName }
         for (p in installed) {
             if (p !in DEBLOAT && !p.startsWith("com.softwinner.update")) continue
+            if (p !in DEBLOAT && Hdmi.isProtected(ctx, p)) continue
             shell(ctx, "am force-stop $p")
             if (shell(ctx, "pm disable-user --user 0 $p")) done += p
         }
@@ -263,6 +276,8 @@ object Adb {
             "dumpsys dreams | grep -iE 'component|dreaming' | head -8")
         append("Заставку сбрасывали: ").append(prefs.getString("saver_reset", "нет")).append("\n")
         append("Чужая заставка на экране: ").append(prefs.getString("saver_foreign", "нет")).append("\n\n")
+        append("== HDMI ==\n").append(Hdmi.describe(ctx)).append("\n")
+        section("Выключенные приложения", "pm list packages -d | sed 's/package://' | sort")
         section("Включённые приложения прошивки", "pm list packages -s -e | sed 's/package://' | sort")
     }
 
@@ -333,7 +348,7 @@ object Adb {
         ctx.getSharedPreferences("home", Context.MODE_PRIVATE).edit()
             .putString("saver_foreign", "$pkg @ ${java.util.Date()}").apply()
         shell(ctx, "am force-stop $pkg")
-        shell(ctx, "pm disable-user --user 0 $pkg")
+        if (!Hdmi.isProtected(ctx, pkg)) shell(ctx, "pm disable-user --user 0 $pkg")
     }
 
     /** Silent install (used for updates). The app restarts itself afterwards. */

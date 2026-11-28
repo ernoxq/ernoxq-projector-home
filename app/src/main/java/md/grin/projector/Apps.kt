@@ -213,10 +213,10 @@ object Apps {
             ctx.startActivity(Intent(ctx, AllAppsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return true
         }
+        if (key == "hdmi") return openHdmi(ctx)
         val spec = tiles.firstOrNull { it.key == key }
         val entry = if (spec != null) resolve(ctx, spec) else all(ctx).firstOrNull { it.pkg == key }
         if (entry != null) return launch(ctx, entry)
-        if (key == "hdmi") return openSettings(ctx)
         // Not installed yet: open its page in Google Play so it's one click to install.
         val pkg = spec?.candidates?.firstOrNull() ?: return false
         return try {
@@ -225,6 +225,21 @@ object Apps {
         } catch (e: Exception) {
             false
         }
+    }
+
+    /**
+     * HDMI: the app picked for the tile by hand first, then the real input (Android TV input or the
+     * firmware's input screen), then an app whose name looks like one, and Settings only as a last resort.
+     */
+    fun openHdmi(ctx: Context): Boolean {
+        val spec = tiles.first { it.key == "hdmi" }
+        val chosen = ctx.getSharedPreferences("home", Context.MODE_PRIVATE).getString("tile_hdmi", null)
+        all(ctx).firstOrNull { it.pkg == chosen }?.let { return launch(ctx, it) }
+        if (Hdmi.open(ctx)) return true
+        resolve(ctx, spec)?.let { return launch(ctx, it) }
+        // No app or screen to open: the same key the stock remote's "Source/HDMI" button sends (KEYCODE_TV_INPUT_HDMI_1).
+        if (Adb.shell(ctx, "input keyevent 243")) return true
+        return openSettings(ctx)
     }
 
     fun goHome(ctx: Context): Boolean {

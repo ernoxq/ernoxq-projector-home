@@ -318,6 +318,12 @@ class MainActivity : Activity() {
         row.addView(bigCard(settingsIcon, "Настройки", "Wi‑Fi, Bluetooth, звук, экран") { openSettings() }, Ui.lp(0, MATCH, 1f))
         row.addView(bigCard(AppsGlyph(this), "Приложения", "Все программы на проекторе") { Apps.launchKey(this, "apps") },
             Ui.lp(0, MATCH, 1f).apply { leftMargin = px(14) })
+        val hdmiIcon = FrameLayout(this).apply {
+            background = Ui.round(0xFF5E5CE6.toInt(), 16)
+            addView(Ui.icon(this@MainActivity, R.drawable.ic_hdmi, 30, Color.WHITE), FrameLayout.LayoutParams(px(30), px(30), Gravity.CENTER))
+        }
+        row.addView(bigCard(hdmiIcon, "HDMI", "Ноутбук, приставка, ТВ-стик") { Apps.launchKey(this, "hdmi") },
+            Ui.lp(0, MATCH, 1f).apply { leftMargin = px(14) })
         return row
     }
 

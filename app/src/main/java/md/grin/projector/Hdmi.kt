@@ -44,10 +44,35 @@ object Hdmi {
         emptyList()
     }
 
-    /** Opens the HDMI picture. False only when the projector has no way in at all. */
+    /** Whether something is plugged into this input and sending a picture. */
+    fun state(ctx: Context, id: String): Int = try {
+        (ctx.getSystemService(Context.TV_INPUT_SERVICE) as TvInputManager).getInputState(id)
+    } catch (_: Throwable) { -1 }
+
+    private fun stateName(s: Int) = when (s) {
+        TvInputManager.INPUT_STATE_CONNECTED -> "есть сигнал"
+        TvInputManager.INPUT_STATE_CONNECTED_STANDBY -> "подключено, спит"
+        TvInputManager.INPUT_STATE_DISCONNECTED -> "пусто"
+        else -> "?"
+    }
+
+    /**
+     * Opens the HDMI picture. False only when the projector has no way in at all.
+     * This firmware lists three HDMI inputs (HW1–HW3) though the projector has one port, so the one
+     * with a picture is chosen; with nothing plugged in, the firmware's own source screen opens instead
+     * of an empty input (which only showed a bare "Close" box).
+     */
     fun open(ctx: Context): Boolean {
+        val all = inputs(ctx).sortedBy { it.id }
+        val live = all.filter { state(ctx, it.id) == TvInputManager.INPUT_STATE_CONNECTED }
+        val firmware = activity(ctx)
+        val targets = when {
+            live.isNotEmpty() -> live
+            firmware != null -> emptyList()
+            else -> all.take(1)
+        }
         // 1. Android's TV input framework: the standard way, the system picks the app that shows it.
-        for (info in inputs(ctx)) {
+        for (info in targets) {
             val uri = TvContract.buildChannelUriForPassthroughInput(info.id)
             val i = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val ok = try { ctx.startActivity(i); true } catch (_: Exception) { false }
@@ -56,7 +81,7 @@ object Hdmi {
             if (ok) return true
         }
         // 2. The firmware's own input screen.
-        val cn = activity(ctx) ?: return false
+        val cn = firmware ?: return false
         val ok = try {
             ctx.startActivity(Intent(Intent.ACTION_MAIN).setComponent(cn).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
         } catch (_: Exception) { false }
@@ -142,7 +167,14 @@ object Hdmi {
     /** For /api/diag: what the projector offers for HDMI. */
     fun describe(ctx: Context): String = buildString {
         val ins = inputs(ctx)
-        append("Входы Android TV (HDMI): ").append(if (ins.isEmpty()) "нет" else ins.joinToString { it.id }).append("\n")
+        append("Входы Android TV (HDMI): ").append(if (ins.isEmpty()) "нет" else ins.joinToString { "${it.id} (${stateName(state(ctx, it.id))})" }).append("\n")
+        ins.firstOrNull()?.let { first ->
+            val who = try {
+                ctx.packageManager.resolveActivity(Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(first.id)), 0)
+                    ?.activityInfo?.let { "${it.packageName}/${it.name}" }
+            } catch (_: Throwable) { null }
+            append("Кто показывает вход: ").append(who ?: "никто").append("\n")
+        }
         append("Экран входа прошивки: ").append(activity(ctx)?.flattenToShortString() ?: "не найден").append("\n")
         val pm = ctx.packageManager
         val tv = try {

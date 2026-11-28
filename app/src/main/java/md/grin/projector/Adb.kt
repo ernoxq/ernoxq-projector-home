@@ -277,6 +277,12 @@ object Adb {
         append("Заставку сбрасывали: ").append(prefs.getString("saver_reset", "нет")).append("\n")
         append("Чужая заставка на экране: ").append(prefs.getString("saver_foreign", "нет")).append("\n\n")
         append("== HDMI ==\n").append(Hdmi.describe(ctx)).append("\n")
+        section("HDMI: что открывалось (журнал)",
+            "logcat -d -v time -t 6000 | grep -E 'START u0|Displayed ' | grep -ivE 'md.grin.projector/.Main|spotify' | tail -25")
+        for (p in listOf("com.softwinner.awlivetv", "com.softwinner.awsource", "com.htc.htcsettings", "com.softwinner.vis")) {
+            section("Экраны $p",
+                "dumpsys package $p | sed -n '/Activity Resolver Table/,/Receiver Resolver Table/p' | grep -E '^ +[0-9a-f]+ |Action:|Category:|Scheme:|mPriority' | head -40")
+        }
         section("Выключенные приложения", "pm list packages -d | sed 's/package://' | sort")
         section("Включённые приложения прошивки", "pm list packages -s -e | sed 's/package://' | sort")
     }

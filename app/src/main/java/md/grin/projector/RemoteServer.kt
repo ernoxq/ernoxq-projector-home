@@ -307,6 +307,8 @@ class RemoteServer(private val ctx: Context) : Thread("remote-server") {
                 onMain { r = SwitcherActivity.show(ctx) }
                 ok(out, json("ok" to r))
             }
+            // The firmware's own home screen, once, to see how it opens HDMI (then /api/diag shows it).
+            "/api/stockhome" -> ok(out, json("ok" to Hdmi.openStockHome(ctx)))
             // Open in Safari: what takes the projector's memory and processor.
             "/api/diag" -> send(out, 200, "text/plain; charset=utf-8", Adb.diagnostics(ctx).toByteArray())
             "/api/npcard" -> ok(out, json("ok" to Aerials.setCard(ctx, q("on") == "1")))

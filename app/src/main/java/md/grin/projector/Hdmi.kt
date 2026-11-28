@@ -164,6 +164,15 @@ object Hdmi {
         }
     }
 
+    /** Opens the firmware's own home screen (not ours), to compare how it opens HDMI. */
+    fun openStockHome(ctx: Context): Boolean {
+        val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val ri = ctx.packageManager.queryIntentActivities(home, 0)
+            .firstOrNull { it.activityInfo.packageName != ctx.packageName && !it.activityInfo.packageName.contains("settings", true) }
+            ?: return false
+        return Adb.shell(ctx, "am start -n ${ri.activityInfo.packageName}/${ri.activityInfo.name}")
+    }
+
     /** For /api/diag: what the projector offers for HDMI. */
     fun describe(ctx: Context): String = buildString {
         val ins = inputs(ctx)

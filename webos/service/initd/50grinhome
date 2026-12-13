@@ -1,5 +1,5 @@
 #!/bin/sh
-# Homebrew Channel startup script: phone-remote server (as root) and the home screen.
+# Homebrew Channel startup script: phone-remote server (as root, kept running) and the home screen.
 SVC=/media/developer/apps/usr/palm/services/md.grin.lghome.service
-(sleep 10; cd $SVC && nohup node service.js >/tmp/grin-home.log 2>&1 &) &
+pgrep -f "grin.lghome.service/supervise.sh" >/dev/null || (nohup sh $SVC/supervise.sh >/dev/null 2>&1 &)
 (sleep 20; luna-send -n 1 luna://com.webos.applicationManager/launch '{"id":"md.grin.lghome"}' >/dev/null 2>&1) &

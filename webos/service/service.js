@@ -282,10 +282,11 @@ async function checkUpdate(manual) {
       try { child.kill(); } catch (e) {}
       if (!ok) { update.status = 'Не удалось обновить'; update.busy = false; return; }
       update.status = 'Обновлено до ' + j.version + ', перезапускаю…';
-      // Restart this server from the new files and reopen the home screen.
-      spawn('sh', ['-c', 'sleep 2; pkill -f "node service.js"; cd ' + __dirname + ' && nohup node service.js >/tmp/grin-home.log 2>&1 & sleep 4; ' +
-        'luna-send -n 1 luna://com.webos.applicationManager/closeByAppId \'{"id":"' + APP_ID + '"}\'; sleep 1; ' +
+      // The startup script's supervisor loop restarts this server from the new files;
+      // reopen the home screen a moment later so it loads the new page too.
+      spawn('sh', ['-c', 'sleep 6; luna-send -n 1 luna://com.webos.applicationManager/closeByAppId \'{"id":"' + APP_ID + '"}\'; sleep 1; ' +
         'luna-send -n 1 luna://com.webos.applicationManager/launch \'{"id":"' + APP_ID + '"}\''], { detached: true, stdio: 'ignore' }).unref();
+      setTimeout(() => process.exit(0), 500);
     };
     const t = setTimeout(() => done(false), 120000);
     child.stdout.on('data', d => {

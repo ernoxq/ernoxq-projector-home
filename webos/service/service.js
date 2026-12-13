@@ -138,12 +138,23 @@ function luna(uri, payload) {
     });
   });
 }
+let blBusy = false, blApplied = null;
+async function applyBacklight() {
+  if (blBusy) return;
+  blBusy = true;
+  while (picture.backlight !== blApplied) {
+    const v = picture.backlight;
+    await luna('luna://com.webos.settingsservice/setSystemSettings', { category: 'picture', settings: { backlight: String(v) } });
+    blApplied = v;
+  }
+  blBusy = false;
+}
 async function readPicture() {
   const out = await luna('luna://com.webos.settingsservice/getSystemSettings', { category: 'picture', keys: ['backlight', 'eyeComfortMode'] });
   if (typeof out !== 'string') return;
   try {
     const j = JSON.parse(out).settings || {};
-    if (j.backlight !== undefined) picture.backlight = +j.backlight;
+    if (j.backlight !== undefined && !blBusy) { picture.backlight = +j.backlight; blApplied = picture.backlight; }
     if (j.eyeComfortMode !== undefined) picture.warm = j.eyeComfortMode === 'on';
   } catch (e) {}
 }
@@ -162,7 +173,7 @@ readPicture(); setInterval(readPicture, 60 * 1000);
       let b = null; try { b = fs.readFileSync(path.join(dst, n)); } catch (e) {}
       if (!b || !a.equals(b)) { fs.writeFileSync(path.join(dst, n), a); fs.chmodSync(path.join(dst, n), 0o755); }
     });
-    require('child_process').execFile('sh', [path.join(dst, '40grinnoads')], () => {});
+    ['40grinnoads', '45grinhome'].forEach(n => require('child_process').execFile('sh', [path.join(dst, n)], () => {}));
   } catch (e) { console.error('initd: ' + e.message); }
 })();
 
@@ -199,9 +210,10 @@ async function route(p, q) {
       return { ok: true };
     }
     case '/api/brightness': {
-      const v = Math.max(0, Math.min(100, Math.round(+q.v || 0)));
-      picture.backlight = v;
-      return { ok: await luna('luna://com.webos.settingsservice/setSystemSettings', { category: 'picture', settings: { backlight: String(v) } }) };
+      // Sliders send many values; only the newest one is applied, one luna call at a time.
+      picture.backlight = Math.max(0, Math.min(100, Math.round(+q.v || 0)));
+      applyBacklight();
+      return { ok: true };
     }
     case '/api/warm': {
       const on = q.on === '1';

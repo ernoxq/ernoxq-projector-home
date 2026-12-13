@@ -1,0 +1,21 @@
+#!/bin/sh
+# Minimal LG home: patched copies of two files of the stock home (com.webos.app.home, QML) are bind-mounted
+# over the originals: only the top area and the apps row are loaded (no trends, ads, banners, previews), and
+# a greeting with Chișinău weather replaces the promotion banner. /usr stays untouched.
+# Escape hatch: create /var/lib/webosbrew/grin-home-off and reboot to get the stock home back.
+P=/media/developer/apps/usr/palm/services/md.grin.lghome.service/homepatch
+H=/usr/palm/applications/com.webos.app.home/qml
+[ -f /var/lib/webosbrew/grin-home-off ] && exit 0
+changed=0
+patch() { # patch <copy> <original> <md5 of the stock original>
+  grep -q " $2 " /proc/mounts && return 0
+  [ "$(md5sum "$2" | cut -c1-32)" = "$3" ] || { echo "grin-home: $2 differs from the patched firmware, skipped"; return 1; }
+  mount --bind "$1" "$2" && changed=1
+}
+patch $P/ShelfList.js $H/Model/ShelfList.js ab03fe046ab93b2781d5177b80c4b931
+patch $P/TopShelf.qml $H/UserInterfaceLayer/Containers/Main/TopShelf.qml 15db672561529efdbd1916c3e71faa45
+if [ $changed = 1 ]; then
+  pkill -f /usr/bin/com.webos.app.home
+  sleep 3
+  luna-send -n 1 luna://com.webos.applicationManager/launch '{"id":"com.webos.app.home"}' >/dev/null 2>&1
+fi

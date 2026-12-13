@@ -1067,7 +1067,7 @@ FocusScope {
             y: shelfList.shelfListY
             z: 0
 
-            visible: !root.isHalfMode && !uiController.isEditMode
+            visible: false // grin: no content shelves under the apps
 
             add: Transition {
                 SequentialAnimation {

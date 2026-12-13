@@ -427,8 +427,8 @@ FocusScope {
                 x.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=47.01&longitude=28.86&current=temperature_2m,weather_code");
                 x.send();
             }
-            FontLoader { id: grinBold; source: "file:///media/developer/apps/usr/palm/services/md.grin.lghome.service/homepatch/Unbounded-800.ttf" }
-            FontLoader { id: grinRegular; source: "file:///media/developer/apps/usr/palm/services/md.grin.lghome.service/homepatch/Unbounded-400.ttf" }
+            FontLoader { id: grinBold; source: "file:///media/developer/apps/usr/palm/services/md.grin.lghome.service/homepatch/Montserrat-900.ttf" }
+            FontLoader { id: grinRegular; source: "file:///media/developer/apps/usr/palm/services/md.grin.lghome.service/homepatch/Montserrat-600.ttf" }
             Timer { interval: 20000; running: true; repeat: true; triggeredOnStart: true; onTriggered: grinGreeting.update() }
             Timer { interval: 1800000; running: true; repeat: true; triggeredOnStart: true; onTriggered: grinGreeting.loadWeather() }
 

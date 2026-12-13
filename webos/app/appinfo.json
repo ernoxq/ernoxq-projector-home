@@ -1,6 +1,6 @@
 {
   "id": "md.grin.lghome",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "vendor": "GRIN",
   "type": "web",
   "main": "index.html",
@@ -9,5 +9,6 @@
   "largeIcon": "icon-512.png",
   "resolution": "1920x1080",
   "disableBackHistoryAPI": true,
-  "transparent": false
+  "transparent": false,
+  "visible": false
 }

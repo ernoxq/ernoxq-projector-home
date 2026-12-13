@@ -89,15 +89,8 @@ function onReady() {
   subscribe('ssap://com.webos.applicationManager/getForegroundAppInfo', p => {
     if (p.appId === undefined) return;
     cache.fg = p.appId;
-    // Our screen is the home screen: the stock one (Home button on the LG remote) opens ours instead.
-    if (STOCK_HOME.test(p.appId)) openHome();
   });
-  // Turning the TV on (from standby): show our home screen.
-  subscribe('ssap://com.webos.service.tvpower/power/getPowerState', p => {
-    const st = p.state || '';
-    if (st === 'Active' && lastPower && lastPower !== 'Active') setTimeout(openHome, 1500);
-    if (st) lastPower = st;
-  });
+
   openPointer();
 }
 
@@ -239,7 +232,9 @@ async function route(p, q) {
       return { ok: (await ssap('ssap://com.webos.service.ime/sendEnterKey')).returnValue !== false };
     case '/api/apps': {
       const r = await ssap('ssap://com.webos.applicationManager/listLaunchPoints');
-      return { apps: (r.launchPoints || []).filter(a => a.id !== APP_ID).map(a => ({ id: a.id, title: a.title, icon: a.largeIcon || a.icon, bg: a.bgColor || '' })) };
+      // icon: the app's own icon (130 px); art: its full-HD launcher picture (1920x1080) when it has one.
+      return { apps: (r.launchPoints || []).filter(a => a.id !== APP_ID).map(a => ({ id: a.id, title: a.title,
+        icon: a.largeIcon || a.icon, art: a.bgImage || a.imageForRecents || '', bg: a.bgColor || '', ic: a.iconColor || '' })) };
     }
     case '/api/update': checkUpdate(true); return { ok: true, version: VERSION };
     case '/api/setup': connect(); return { ok: true };

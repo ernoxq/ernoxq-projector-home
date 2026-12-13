@@ -57,10 +57,11 @@
 
   function appInfo(id) {
     var k = KNOWN[id] || {}, a = byId[id] || {};
-    return { id: id, name: k.name || a.title || id, sub: k.sub || 'Приложение', c: k.c || [a.bg || '#3a3a44', '#15151a'], g: k.g || 'app', icon: a.icon, bg: a.bg };
+    return { id: id, name: k.name || a.title || id, sub: k.sub || 'Приложение', c: k.c || [a.bg || a.ic || '#3a3a44', '#15151a'], g: k.g || 'app', icon: a.icon, art: a.art, bg: a.bg || a.ic };
   }
   function art(t) {
-    // The app's own icon on its brand colour; our vector glyph when the TV has no icon for it.
+    // Best picture the TV has: the app's full-HD launcher art, else its own icon on its colour, else our vector glyph.
+    if (t.art) return { bg: '#111 url(' + t.art + ') center/cover no-repeat', inner: t.icon ? '<img class="mini" src="' + esc(t.icon) + '" alt="">' : '' };
     var bg = t.icon ? (t.bg || '#ffffff') : 'linear-gradient(135deg,' + t.c[0] + ',' + t.c[1] + ')';
     var inner = t.icon ? '<img src="' + esc(t.icon) + '" alt="">' : '<div class="big">' + svg(G[t.g], 90) + '</div>';
     return { bg: bg, inner: inner };
@@ -84,7 +85,7 @@
       sitem('allapps', 'Все приложения', svg(G.grid, 24)) +
       sitem('app', 'HDMI', svg(G.hdmi, 24), 'com.webos.app.hdmi1');
     $('sideApps').innerHTML = ['youtube.leanback.v4', 'netflix', 'com.apple.appletv', 'com.webos.app.browser'].map(appInfo).map(function (t) {
-      var ic = t.icon ? '<img src="' + esc(t.icon) + '" alt="" style="background:' + esc(t.bg || '#fff') + '">' : svg(G[t.g], 24);
+      var ic = t.icon ? '<img src="' + esc(t.icon) + '" alt="" style="background:' + esc(t.bg || '#1c1c1e') + '">' : svg(G[t.g], 24);
       return sitem('app', t.name, ic, t.id);
     }).join('');
     $('tools').innerHTML = [['app', 'play', 'youtube.leanback.v4'], ['allapps', 'grid'], ['app', 'hdmi', 'com.webos.app.hdmi1'],

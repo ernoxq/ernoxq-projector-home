@@ -71,6 +71,13 @@ function subscribe(uri, cb) {
   subs.set(id, cb);
   ws.send(JSON.stringify({ type: 'subscribe', id, uri, payload: {} }));
 }
+const STOCK_HOME = /^com\.webos\.app\.(home|homeconnect)$/;
+let lastPower = '', lastOpen = 0;
+function openHome() {
+  if (Date.now() - lastOpen < 1500) return;
+  lastOpen = Date.now();
+  ssap('ssap://system.launcher/launch', { id: APP_ID });
+}
 function onReady() {
   subs.clear();
   subscribe('ssap://audio/getVolume', p => {
@@ -79,7 +86,18 @@ function onReady() {
     const m = vs.muteStatus !== undefined ? vs.muteStatus : vs.muted;
     if (m !== undefined) cache.muted = !!m;
   });
-  subscribe('ssap://com.webos.applicationManager/getForegroundAppInfo', p => { if (p.appId !== undefined) cache.fg = p.appId; });
+  subscribe('ssap://com.webos.applicationManager/getForegroundAppInfo', p => {
+    if (p.appId === undefined) return;
+    cache.fg = p.appId;
+    // Our screen is the home screen: the stock one (Home button on the LG remote) opens ours instead.
+    if (STOCK_HOME.test(p.appId)) openHome();
+  });
+  // Turning the TV on (from standby): show our home screen.
+  subscribe('ssap://com.webos.service.tvpower/power/getPowerState', p => {
+    const st = p.state || '';
+    if (st === 'Active' && lastPower && lastPower !== 'Active') setTimeout(openHome, 1500);
+    if (st) lastPower = st;
+  });
   openPointer();
 }
 

@@ -59,10 +59,12 @@
     var inner = t.icon ? '<img src="' + esc(t.icon) + '" alt="">' : '<div style="width:64px;height:64px">' + G[t.g || 'app'] + '</div>';
     return '<div class="face" style="background:' + esc(bg) + '">' + inner + '</div>';
   }
+  var DOCK_Y = 548, ROW_H = 150;
+  function rowTop(r) { return r === 0 ? DOCK_Y : DOCK_Y + 10 + r * ROW_H; }
   function render() {
     var html = '';
     rows.forEach(function (r, ri) {
-      html += '<div class="row"><div class="rowtitle">' + esc(r.title) + '</div>';
+      html += '<div class="row' + (ri === 0 ? ' dock' : '') + '" style="top:' + rowTop(ri) + 'px">';
       r.tiles.forEach(function (t, ti) {
         html += '<div class="tile" data-r="' + ri + '" data-i="' + ti + '">' + faceHtml(t) + '<div class="name">' + esc(t.name) + '</div></div>';
       });
@@ -86,25 +88,32 @@
       return { id: a.id, name: n ? n[0] : a.title, sub: n ? n[1] : 'Открыть', icon: n ? '' : a.icon, g: n ? n[2] : 'app',
         bg: n ? '' : (a.bg || '#2c2c34'), c: [a.bg || '#3a3a44', '#101014'] };
     });
-    rows = [{ title: 'Главное', tiles: pinned }];
-    if (rest.length) rows.push({ title: 'Все приложения', tiles: rest });
+    rows = [{ tiles: pinned.slice(0, 6) }];
+    var more = pinned.slice(6).concat(rest);
+    for (var k = 0; k < more.length; k += 6) rows.push({ tiles: more.slice(k, k + 6) });
     render();
   }
 
-  // ---------- top shelf ----------
-  var bgFront = 'bgA', shelfId = '';
+  // ---------- title over the photo ----------
+  var shelfId = '';
   function shelf(t) {
     if (!t || t.id === shelfId) return;
     shelfId = t.id;
-    var back = bgFront === 'bgA' ? 'bgB' : 'bgA';
-    var c = t.c || ['#3a3a44', '#101014'];
-    $(back).style.background = 'radial-gradient(ellipse 900px 520px at 78% 30%,' + c[0] + ',rgba(0,0,0,0) 70%),linear-gradient(120deg,' + c[1] + ',#0b0b0f)';
-    $(back).classList.add('on'); $(bgFront).classList.remove('on'); bgFront = back;
-    $('glyph').innerHTML = t.icon ? '<img src="' + esc(t.icon) + '" style="width:100%;height:100%;object-fit:contain" alt="">' : (G[t.g || 'app']);
     $('kicker').textContent = t.id === ':settings' ? 'Projector Home' : 'Приложение';
     $('stitle').textContent = t.name;
     $('ssub').textContent = t.sub || '';
   }
+
+  // Background: a calm landscape photo, a different one each day (free Unsplash photos via picsum.photos).
+  var PHOTOS = [1018, 1015, 1036, 1039, 1043, 1044, 1050, 1016, 1019, 1035, 1041, 1047, 1057, 1069];
+  (function photo() {
+    var d = new Date(), day = Math.floor(d.getTime() / 86400000);
+    var url = 'https://picsum.photos/id/' + PHOTOS[day % PHOTOS.length] + '/1280/720';
+    var img = new Image();
+    img.onload = function () { $('bg').style.backgroundImage = 'url(' + url + ')'; };
+    img.src = url;
+    setTimeout(photo, 6 * 60 * 60 * 1000);
+  })();
 
   // ---------- focus on the home screen ----------
   var cr = 0, ci = 0, inSettings = false;
@@ -116,7 +125,8 @@
     var old = document.querySelector('.tile.focus'); if (old) old.classList.remove('focus');
     var el = tileEl(r, i); if (!el) return;
     el.classList.add('focus'); cr = r; ci = i;
-    $('rows').style.transform = 'translate(' + (-Math.max(0, i - 4) * 230) + 'px,' + (-r * 210) + 'px)';
+    $('rows').style.transform = r === 0 ? '' : 'translateY(' + (300 - rowTop(r)) + 'px)';
+    document.body.classList.toggle('ingrid', r > 0);
     shelf(rows[r].tiles[i]);
   }
   function openTile(t) {

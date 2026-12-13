@@ -9,37 +9,38 @@ html,body{width:1280px;height:720px;overflow:hidden;background:#0b0b0f;color:#ff
 svg{display:block}
 #stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
 
-/* ---------- top shelf ---------- */
-.shelf{position:absolute;left:0;top:0;width:1280px;height:430px;overflow:hidden}
-.shelf .bg{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .35s ease}
-.shelf .bg.on{opacity:1}
-.shelf .fade{position:absolute;left:0;right:0;bottom:0;height:260px;background:linear-gradient(rgba(11,11,15,0),#0b0b0f)}
-.shelf .glyph{position:absolute;right:120px;top:70px;width:250px;height:250px;opacity:.9}
-.shelf .text{position:absolute;left:80px;bottom:120px;right:420px}
-.shelf .kicker{font-size:15px;font-weight:600;letter-spacing:.08em;color:rgba(255,255,255,.7);text-transform:uppercase}
-.shelf h1{font-size:54px;font-weight:700;letter-spacing:-.02em;margin-top:8px;line-height:1.05}
-.shelf p{font-size:20px;color:rgba(255,255,255,.75);margin-top:10px;line-height:1.35}
+/* ---------- tvOS home: photo background, dock, app grid ---------- */
+#bg{position:absolute;left:0;top:0;width:1280px;height:720px;background:linear-gradient(#4f74a0,#9db6cf 46%,#6f8a74 58%,#2c3a2c 78%,#1a2118) center/cover no-repeat;transition:opacity .6s}
+.shade{position:absolute;left:0;top:0;width:1280px;height:720px;
+  background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
+.dim{position:absolute;left:0;top:0;width:1280px;height:720px;background:rgba(10,10,14,.78);opacity:0;transition:opacity .25s}
+body.ingrid .dim{opacity:1}
+.title{position:absolute;left:56px;top:44px;right:420px;text-shadow:0 2px 18px rgba(0,0,0,.45);transition:opacity .2s}
+.title .kicker{font-size:15px;font-weight:600;letter-spacing:.06em;color:rgba(255,255,255,.8);text-transform:uppercase}
+.title h1{font-size:58px;font-weight:800;letter-spacing:-.02em;line-height:1;margin-top:8px}
+.title p{font-size:19px;color:rgba(255,255,255,.85);margin-top:10px}
+body.ingrid .title{opacity:0}
+.pill{position:absolute;right:48px;top:40px;height:40px;border-radius:20px;background:rgba(30,30,36,.55);display:flex;align-items:center;padding:0 16px;font-size:16px;font-weight:600}
+.pill .w{color:rgba(255,255,255,.75);margin-right:12px}
+.hello{position:absolute;right:48px;top:90px;font-size:15px;color:rgba(255,255,255,.8);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+body.ingrid .hello{opacity:0}
+.hint2{position:absolute;left:0;right:0;top:500px;text-align:center;font-size:13px;color:rgba(255,255,255,.75);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+body.ingrid .hint2{opacity:0}
 
-.top{position:absolute;left:80px;right:80px;top:34px;display:flex;align-items:center;font-size:17px;color:rgba(255,255,255,.85)}
-.top .hello{flex:1;font-weight:600}
-.top .w{margin-right:22px}
-.top .clock{font-size:22px;font-weight:600}
-
-/* ---------- app grid ---------- */
-.grid{position:absolute;left:0;top:330px;width:1280px;height:390px;overflow:hidden}
-.rows{position:absolute;left:80px;top:14px;width:1120px;transition:transform .25s ease}
-.row{height:210px;white-space:nowrap}
-.rowtitle{font-size:15px;font-weight:600;color:rgba(255,255,255,.6);height:40px;letter-spacing:.02em}
-.tile{display:inline-block;vertical-align:top;width:200px;height:120px;border-radius:18px;margin-right:30px;position:relative;
-  transition:transform .14s ease-out}
+.grid{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden}
+.rows{position:absolute;left:0;top:0;width:1280px;transition:transform .28s ease}
+.row{position:absolute;left:50px;width:1180px;height:132px;white-space:nowrap;padding:15px 18px}
+.row.dock{border-radius:32px;background:rgba(48,48,56,.55)}
+.tile{display:inline-block;vertical-align:top;width:168px;height:102px;border-radius:16px;margin-right:24px;position:relative;
+  transition:transform .12s ease-out}
 .tile:last-child{margin-right:0}
-.tile .face{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.tile .face img{max-width:96px;max-height:96px}
-.tile .name{position:absolute;left:-10px;right:-10px;top:132px;text-align:center;font-size:15px;font-weight:500;color:rgba(255,255,255,0);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .14s}
-.tile.focus{transform:scale(1.14) translateY(-6px);z-index:2}
-.tile.focus .face{box-shadow:0 0 0 3px rgba(255,255,255,.9)}
-.tile.focus .name{color:#fff}
+.tile .face{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.tile .face img{max-width:88px;max-height:78px}
+.tile .name{position:absolute;left:-14px;right:-14px;top:110px;text-align:center;font-size:14px;font-weight:600;color:rgba(255,255,255,0);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;visibility:hidden}
+.tile.focus{transform:scale(1.16) translateY(-4px);z-index:2}
+.tile.focus .face{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.tile.focus .name{color:#fff;visibility:visible;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 
 /* ---------- settings (iOS-style) ---------- */
 #settings{position:absolute;left:0;top:0;width:1280px;height:720px;background:#0b0b0f;display:none}
@@ -70,11 +71,11 @@ svg{display:block}
 .hint{position:absolute;left:80px;width:380px;bottom:40px;text-align:center;font-size:14px;line-height:1.5;color:rgba(255,255,255,.4)}
 </style></head><body><div id="stage">
 
-<div class="shelf" id="shelf"><div class="bg on" id="bgA"></div><div class="bg" id="bgB"></div>
- <div class="glyph" id="glyph"></div><div class="fade"></div>
- <div class="text"><div class="kicker" id="kicker"></div><h1 id="stitle"></h1><p id="ssub"></p></div>
-</div>
-<div class="top"><div class="hello" id="greet"></div><div class="w" id="weather"></div><div class="clock" id="clock"></div></div>
+<div id="bg"></div><div class="shade"></div><div class="dim"></div>
+<div class="title"><div class="kicker" id="kicker"></div><h1 id="stitle"></h1><p id="ssub"></p></div>
+<div class="pill"><span class="w" id="weather"></span><span id="clock"></span></div>
+<div class="hello" id="greet"></div>
+<div class="hint2">↓ все приложения</div>
 <div class="grid"><div class="rows" id="rows"></div></div>
 
 <div id="settings">

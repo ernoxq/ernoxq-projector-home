@@ -49,7 +49,8 @@
     var d = now(), h = d.getHours();
     $('clock').textContent = (h < 10 ? '0' : '') + h + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
     $('date').textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
-    $('greet').textContent = 'Привет, Дмитрий и Эмма';
+    var hello = h >= 5 && h < 12 ? 'Доброе утро' : h >= 12 && h < 18 ? 'Добрый день' : h >= 18 && h < 23 ? 'Добрый вечер' : 'Доброй ночи';
+    $('greet').textContent = hello + ', Дмитрий и Эмма';
   }
   tick(); setInterval(tick, 5000);
 

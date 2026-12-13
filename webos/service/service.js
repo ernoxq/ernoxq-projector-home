@@ -156,6 +156,23 @@ async function readPicture() {
 }
 readPicture(); setInterval(readPicture, 60 * 1000);
 
+
+// ---------- startup scripts (Homebrew Channel init.d) ship with the app ----------
+// Copies initd/* next to this file into /var/lib/webosbrew/init.d when they changed, and runs the
+// ad-blocking one right away so it works without a reboot.
+(function syncInitd() {
+  const src = path.join(__dirname, 'initd'), dst = '/var/lib/webosbrew/init.d';
+  try {
+    if (!fs.existsSync(dst)) return;
+    fs.readdirSync(src).forEach(n => {
+      const a = fs.readFileSync(path.join(src, n));
+      let b = null; try { b = fs.readFileSync(path.join(dst, n)); } catch (e) {}
+      if (!b || !a.equals(b)) { fs.writeFileSync(path.join(dst, n), a); fs.chmodSync(path.join(dst, n), 0o755); }
+    });
+    require('child_process').execFile('sh', [path.join(dst, '40grinnoads')], () => {});
+  } catch (e) { console.error('initd: ' + e.message); }
+})();
+
 // ---------- remote API (same paths as the projector's RemoteServer) ----------
 const KEYS = { up: 'UP', down: 'DOWN', left: 'LEFT', right: 'RIGHT', ok: 'ENTER', enter: 'ENTER', back: 'BACK',
   home: 'HOME', menu: 'MENU', playpause: 'PLAY', exit: 'EXIT', info: 'INFO' };

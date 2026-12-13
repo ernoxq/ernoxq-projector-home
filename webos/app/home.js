@@ -7,7 +7,10 @@
     settings: 'com.palm.app.settings', hdmi: 'com.webos.app.hdmi1', cast: 'airplay', games: 'org.webosbrew.retroarch' };
 
   // Scale the 1280x720 mockup to the real screen.
-  function fit() { $('stage').style.transform = 'scale(' + (window.innerWidth / 1280) + ',' + (window.innerHeight / 720) + ')'; }
+  function fit() {
+    var k = window.innerWidth / 1280;
+    $('stage').style.transform = Math.abs(k - 1) < 0.01 ? '' : 'scale(' + k + ',' + (window.innerHeight / 720) + ')';
+  }
   window.addEventListener('resize', fit); fit();
 
   function luna(uri, params) {

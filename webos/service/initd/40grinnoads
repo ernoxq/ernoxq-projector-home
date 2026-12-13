@@ -1,0 +1,22 @@
+#!/bin/sh
+# Block LG ads, ad tracking (ACR / LivePlus) and firmware updates (they would remove root),
+# by pointing those hosts at 0.0.0.0. /etc is read-only, so a patched copy is bind-mounted over /etc/hosts.
+# The LG Content Store (nsu.lge.com, lgtvsdp.com) and app streaming stay untouched.
+MARK="# grin-noads"
+grep -q "$MARK" /etc/hosts && exit 0
+cp /etc/hosts /tmp/hosts.grin
+{
+  echo "$MARK"
+  for h in \
+    ad.lgsmartad.com info.lgsmartad.com \
+    us.ad.lgsmartad.com eu.ad.lgsmartad.com kr.ad.lgsmartad.com \
+    us.info.lgsmartad.com eu.info.lgsmartad.com kr.info.lgsmartad.com \
+    lgad.cjpowercast.com \
+    ngfts.lge.com aic-ngfts.lge.com eic-ngfts.lge.com \
+    lgtvonline.lge.com \
+    alphonso.tv api.alphonso.tv tkacr316.alphonso.tv tkacr317.alphonso.tv \
+    snu.lge.com su.lge.com snu-ssl.lge.com snu-dev.lge.com ; do
+    echo "0.0.0.0 $h"
+  done
+} >> /tmp/hosts.grin
+mount --bind /tmp/hosts.grin /etc/hosts

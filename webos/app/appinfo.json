@@ -1,13 +1,13 @@
 {
   "id": "md.grin.lghome",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "vendor": "GRIN",
   "type": "web",
   "main": "index.html",
   "title": "Projector Home",
   "icon": "icon.png",
   "largeIcon": "icon-512.png",
-  "resolution": "1920x1080",
+  "resolution": "1280x720",
   "disableBackHistoryAPI": true,
   "transparent": false
 }

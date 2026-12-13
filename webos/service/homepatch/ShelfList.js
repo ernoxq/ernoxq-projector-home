@@ -4,6 +4,9 @@
 
 // var sponsoredAds = []
 
+// grin: the only rows the home shows
+function grinKeep(item) { return !!item && (item.shelfId === "HOME_SH_TOP" || item.shelfId === "HOME_SH_APPS"); }
+
 class ShelfList {
     constructor(shelfModel, appInterfaces, systemProperties) {
         this._shelfData = [];
@@ -106,7 +109,7 @@ class ShelfList {
 
         this._shelfData = this._filterShelfItem();
         // grin: minimal home — only the top area and the apps row (no trends, ads, previews, editors' picks).
-        this._shelfData = this._shelfData.filter(function (it) { return it.shelfId === "HOME_SH_TOP" || it.shelfId === "HOME_SH_APPS"; });
+        this._shelfData = this._shelfData.filter(grinKeep);
 
         this._shelfData = Utils.sortByShelfRank(this._shelfData);
 
@@ -220,6 +223,7 @@ class ShelfList {
     }
 
     addInlineAdBannerShelf(insertIdx) {
+        return; // grin
         var self = this;
         var obj = {
             entry: Constants.homeInlineBannerShelfData
@@ -303,6 +307,7 @@ class ShelfList {
     }
 
     updateShelfModel(shelfListData) {
+        shelfListData = (shelfListData || []).filter(grinKeep); // grin
         var self = this;
 
 
@@ -371,6 +376,7 @@ class ShelfList {
     }
 
     createShelfModel(shelfListData) {
+        shelfListData = (shelfListData || []).filter(grinKeep); // grin
         var self = this;
         shelfListData.map(function (item) {
             self.shelfModel.append({entry: self._createShelfModel(item)});
@@ -382,6 +388,7 @@ class ShelfList {
     }
 
     updateTopShelfModel(shelfTopListData) {
+        shelfTopListData = (shelfTopListData || []).filter(grinKeep); // grin
         var self = this;
 
         // remove shelf
@@ -433,6 +440,7 @@ class ShelfList {
     }
 
     createTopShelfModel(shelfTopListData) {
+        shelfTopListData = (shelfTopListData || []).filter(grinKeep); // grin
         var self = this;
 
         shelfTopListData.map(function (item) {

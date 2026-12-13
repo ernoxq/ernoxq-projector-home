@@ -73,7 +73,7 @@ FocusScope {
         anchors.left: parent.left
         anchors.leftMargin: styleSheet.getRValue(90)
         enabled: visible
-        visible: (systemProperties.isTopShelfGuide && !uiController.isEditMode)
+        visible: false // grin
 
         onActiveFocusChanged: {
             if(activeFocus) {
@@ -109,7 +109,7 @@ FocusScope {
         anchors.top: parent.top
         anchors.left: parent.left
         enabled: visible
-        visible: !topShelfGuide.visible && hero.noAdvertisement
+        visible: false // grin
 
         Keys.onUpPressed: {
             topGlobalAction.forceActiveFocus();

@@ -159,6 +159,8 @@ async function readPicture() {
   } catch (e) {}
 }
 readPicture(); setInterval(readPicture, 60 * 1000);
+// Our own screen is retired: make sure it is never left open.
+luna('luna://com.webos.applicationManager/closeByAppId', { id: APP_ID });
 
 
 // ---------- startup scripts (Homebrew Channel init.d) ship with the app ----------

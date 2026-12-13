@@ -1,88 +1,173 @@
 <!DOCTYPE html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1280,height=720"><title>Projector Home</title>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=1920,height=1080"><title>Projector Home</title>
 <style>
-/* Projector Home for LG — tvOS-style home. Built for webOS 6 (Chromium 79): no flex gap, no inset,
-   no backdrop-filter; only transform/opacity animate, so the TV's GPU does the work. */
+/* Projector Home for LG — visionOS-style home at full 1920x1080.
+   webOS 6 (Chromium 79): no flex gap, no inset, no backdrop-filter; only transform/opacity animate. */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1280px;height:720px;overflow:hidden;background:#0b0b0f;color:#fff;
+html,body{width:1920px;height:1080px;overflow:hidden;background:#1d1916;color:#fff;
   font-family:"SF Pro Display","Inter","LG Smart UI","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
 svg{display:block}
-#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
 
-/* ---------- tvOS home: photo background, dock, app grid ---------- */
-#bg{position:absolute;left:0;top:0;width:1280px;height:720px;background:linear-gradient(#4f74a0,#9db6cf 46%,#6f8a74 58%,#2c3a2c 78%,#1a2118) center/cover no-repeat;transition:opacity .6s}
-.shade{position:absolute;left:0;top:0;width:1280px;height:720px;
-  background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0) 28%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
-.dim{position:absolute;left:0;top:0;width:1280px;height:720px;background:rgba(10,10,14,.78);opacity:0;transition:opacity .25s}
-body.ingrid .dim{opacity:1}
-.title{position:absolute;left:56px;top:44px;right:420px;text-shadow:0 2px 18px rgba(0,0,0,.45);transition:opacity .2s}
-.title .kicker{font-size:15px;font-weight:600;letter-spacing:.06em;color:rgba(255,255,255,.8);text-transform:uppercase}
-.title h1{font-size:58px;font-weight:800;letter-spacing:-.02em;line-height:1;margin-top:8px}
-.title p{font-size:19px;color:rgba(255,255,255,.85);margin-top:10px}
-body.ingrid .title{opacity:0}
-.pill{position:absolute;right:48px;top:40px;height:40px;border-radius:20px;background:rgba(30,30,36,.55);display:flex;align-items:center;padding:0 16px;font-size:16px;font-weight:600}
-.pill .w{color:rgba(255,255,255,.75);margin-right:12px}
-.hello{position:absolute;right:48px;top:90px;font-size:15px;color:rgba(255,255,255,.8);text-shadow:0 1px 8px rgba(0,0,0,.5)}
-body.ingrid .hello{opacity:0}
-.hint2{position:absolute;left:0;right:0;top:500px;text-align:center;font-size:13px;color:rgba(255,255,255,.75);text-shadow:0 1px 6px rgba(0,0,0,.6)}
-body.ingrid .hint2{opacity:0}
+/* ---------- the room ---------- */
+.room{position:absolute;left:0;top:0;width:1920px;height:1080px;
+  background:
+   radial-gradient(ellipse 640px 820px at 86% 36%,rgba(255,236,206,.55),rgba(255,236,206,0) 70%),
+   radial-gradient(ellipse 420px 520px at 9% 26%,rgba(255,206,150,.22),rgba(255,206,150,0) 70%),
+   radial-gradient(ellipse 1300px 260px at 50% 84%,rgba(120,84,52,.55),rgba(120,84,52,0) 70%),
+   linear-gradient(#5b4632 0%,#4a3a2b 22%,#3a2f25 58%,#2f2620 64%,#3d2c1f 82%,#231a14 100%)}
+.room .win1{position:absolute;right:0;top:120px;width:300px;height:760px;
+  background:linear-gradient(90deg,rgba(255,244,226,0),rgba(255,244,226,.16) 40%,rgba(255,244,226,.05));opacity:.9}
+.room .ceil{position:absolute;left:0;top:0;width:1920px;height:170px;background:linear-gradient(rgba(25,16,10,.55),rgba(25,16,10,0))}
 
-.grid{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:hidden}
-.rows{position:absolute;left:0;top:0;width:1280px;transition:transform .28s ease}
-.row{position:absolute;left:50px;width:1180px;height:132px;white-space:nowrap;padding:15px 18px}
-.row.dock{border-radius:32px;background:rgba(48,48,56,.55)}
-.tile{display:inline-block;vertical-align:top;width:168px;height:102px;border-radius:16px;margin-right:24px;position:relative;
-  transition:transform .12s ease-out}
+/* ---------- glass ---------- */
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.20),rgba(255,255,255,.09));border:1.5px solid rgba(255,255,255,.24);
+  box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.t2{color:rgba(255,255,255,.72)}
+.t3{color:rgba(255,255,255,.5)}
+[data-nav]{transition:transform .12s ease-out,background-color .12s}
+
+/* ---------- badge (clock + weather) ---------- */
+#badge{position:absolute;left:110px;top:96px;width:300px;height:150px;border-radius:34px;padding:22px 28px}
+#badge .clock{font-size:64px;font-weight:700;letter-spacing:-.03em;line-height:1}
+#badge .wx{font-size:22px;margin-top:12px}
+
+/* ---------- sidebar ---------- */
+#side{position:absolute;left:110px;top:282px;width:300px;border-radius:34px;padding:18px 14px 20px}
+.prof{display:flex;align-items:center;padding:6px 10px 16px}
+.ava{width:52px;height:52px;border-radius:26px;background:linear-gradient(135deg,#ff9f0a,#ff375f);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;flex:none}
+.prof .nm{margin-left:14px;font-size:20px;font-weight:600;line-height:1.2}
+.prof .nm span{display:block;font-size:16px;font-weight:500}
+.sitem{display:flex;align-items:center;height:64px;border-radius:32px;padding:0 12px;font-size:21px;font-weight:500}
+.sitem .ic{width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.sitem .ic img{width:44px;height:44px;object-fit:cover}
+.sitem .tx{margin-left:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitem.focus{background:#fff;color:#111;transform:scale(1.04)}
+.sitem.focus .ic{background:rgba(0,0,0,.08)}
+.sitem.focus .ic path,.sitem.focus .ic circle,.sitem.focus .ic rect{stroke:#111}
+.shead{font-size:16px;font-weight:600;color:rgba(255,255,255,.55);margin:16px 14px 6px;letter-spacing:.02em}
+
+/* ---------- main window ---------- */
+#win{position:absolute;left:470px;top:150px;width:1220px;height:700px;border-radius:44px;overflow:hidden}
+#wc{position:absolute;left:0;top:0;width:1220px;padding:30px 44px;transition:transform .25s ease}
+.bar{display:flex;align-items:center;height:56px}
+.url{flex:1;height:56px;border-radius:28px;background:rgba(0,0,0,.22);display:flex;align-items:center;padding:0 24px;font-size:21px}
+.url svg{margin-right:14px}
+.srch{width:300px;height:56px;border-radius:28px;background:rgba(0,0,0,.22);display:flex;align-items:center;padding:0 22px;font-size:21px;margin-left:18px}
+.srch svg{margin-right:12px}
+.url.focus,.srch.focus{background:#fff;color:#111;transform:scale(1.03)}
+.url.focus path,.url.focus circle,.url.focus rect,.srch.focus path,.srch.focus circle{stroke:#111}
+.sec{font-size:24px;font-weight:700;margin:30px 0 16px}
+.tiles{white-space:nowrap;height:210px}
+.tile{display:inline-block;vertical-align:top;width:254px;margin-right:24px}
 .tile:last-child{margin-right:0}
-.tile .face{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center}
-.tile .face img{max-width:88px;max-height:78px}
-.tile .name{position:absolute;left:-14px;right:-14px;top:110px;text-align:center;font-size:14px;font-weight:600;color:rgba(255,255,255,0);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;visibility:hidden}
-.tile.focus{transform:scale(1.16) translateY(-4px);z-index:2}
-.tile.focus .face{box-shadow:0 0 0 2px rgba(255,255,255,.85)}
-.tile.focus .name{color:#fff;visibility:visible;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.tile .art{width:254px;height:150px;border-radius:22px;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.tile .art img{max-width:150px;max-height:110px}
+.tile .art .big{width:90px;height:90px}
+.tile .cap{display:flex;align-items:baseline;margin-top:12px;font-size:20px;font-weight:600;white-space:nowrap;overflow:hidden}
+.tile .cap b{font-size:30px;font-weight:700;margin-right:10px}
+.tile .cap i{font-style:normal;font-size:16px;color:rgba(255,255,255,.55);margin-left:8px}
+.tile.focus{transform:scale(1.07)}
+.tile.focus .art{box-shadow:0 0 0 3px #fff}
+.chips{white-space:nowrap;height:110px}
+.chip{display:inline-block;vertical-align:top;width:206px;height:96px;border-radius:20px;margin-right:18px;padding:16px 18px;font-size:20px;font-weight:700;line-height:1.15;white-space:normal}
+.chip:last-child{margin-right:0}
+.chip span{display:block;font-size:15px;font-weight:500;opacity:.8;margin-top:6px}
+.chip.focus{transform:scale(1.07);box-shadow:0 0 0 3px #fff}
+
+/* ---------- player bar ---------- */
+#player{position:absolute;left:470px;top:880px;width:1220px;height:104px;border-radius:52px;display:flex;align-items:center;padding:0 22px}
+.pb{width:68px;height:68px;border-radius:34px;display:flex;align-items:center;justify-content:center;margin-right:8px;flex:none}
+.pb.focus{background:#fff;transform:scale(1.08)}
+.pb.focus path{fill:#111;stroke:#111}
+.np{flex:1;height:72px;border-radius:36px;background:rgba(0,0,0,.2);display:flex;align-items:center;padding:0 22px;margin:0 16px}
+.np .cover{width:50px;height:50px;border-radius:12px;background:linear-gradient(135deg,#0a84ff,#5e5ce6);flex:none;display:flex;align-items:center;justify-content:center}
+.np .meta{margin-left:16px;flex:1}
+.np .meta b{display:block;font-size:20px}
+.np .vol{height:6px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:10px;position:relative}
+.np .vol i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#fff}
+
+/* ---------- right toolbar ---------- */
+#tools{position:absolute;left:1740px;top:330px;width:96px;border-radius:48px;padding:12px}
+.tb{width:72px;height:72px;border-radius:36px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.tb:last-child{margin-bottom:0}
+.tb.focus{background:#fff;transform:scale(1.1)}
+.tb.focus path,.tb.focus rect,.tb.focus circle{stroke:#111}
+
+/* ---------- popup ---------- */
+#pop{position:absolute;left:660px;top:380px;width:600px;border-radius:40px;padding:40px;text-align:center;display:none;background:rgba(40,32,26,.97)}
+#pop.show{display:block}
+#pop h3{font-size:30px}
+#pop .addr{font-size:46px;font-weight:800;margin:18px 0 10px;letter-spacing:-.01em}
+#pop p{font-size:19px;color:rgba(255,255,255,.7);line-height:1.4}
 
 /* ---------- settings (iOS-style) ---------- */
-#settings{position:absolute;left:0;top:0;width:1280px;height:720px;background:#0b0b0f;display:none}
+#settings{position:absolute;left:470px;top:150px;width:1220px;height:700px;border-radius:44px;display:none;overflow:hidden;background:rgba(32,27,23,.97);border:1.5px solid rgba(255,255,255,.2)}
 #settings.show{display:block}
-.sleft{position:absolute;left:80px;top:0;width:380px;height:720px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.sicon{width:220px;height:220px;border-radius:50px;background:linear-gradient(#8E8E93,#5a5a60);display:flex;align-items:center;justify-content:center}
-.sleft h2{font-size:40px;font-weight:700;margin-top:28px}
-.sleft p{font-size:17px;color:rgba(255,255,255,.55);margin-top:8px;text-align:center}
-.sright{position:absolute;left:520px;top:0;width:680px;height:720px;overflow:hidden}
-.slist{position:absolute;left:0;top:70px;width:680px;transition:transform .2s ease}
-.group{font-size:14px;font-weight:600;color:rgba(255,255,255,.5);margin:22px 0 8px 18px;letter-spacing:.04em;text-transform:uppercase}
-.cell{height:60px;border-radius:14px;background:#1c1c22;margin-bottom:8px;display:flex;align-items:center;padding:0 20px;font-size:20px;
-  transition:transform .12s ease-out,background .12s}
+body.set #wc{visibility:hidden}
+.sl{position:absolute;left:0;top:0;width:400px;height:700px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sicon{width:200px;height:200px;border-radius:46px;background:linear-gradient(#8E8E93,#5a5a60);display:flex;align-items:center;justify-content:center}
+.sl h2{font-size:40px;font-weight:700;margin-top:26px}
+.sl p{font-size:18px;color:rgba(255,255,255,.55);margin-top:8px}
+.sl .hint{font-size:15px;color:rgba(255,255,255,.4);margin-top:40px;text-align:center;line-height:1.5}
+.sr{position:absolute;left:400px;top:0;width:780px;height:700px;overflow:hidden}
+.slist{position:absolute;left:0;top:30px;width:780px;transition:transform .2s ease}
+.group{font-size:15px;font-weight:600;color:rgba(255,255,255,.5);margin:20px 0 8px 18px;letter-spacing:.04em;text-transform:uppercase}
+.cell{height:66px;border-radius:16px;background:rgba(255,255,255,.08);margin-bottom:8px;display:flex;align-items:center;padding:0 22px;font-size:22px}
 .cell .l{flex:1}
-.cell .v{color:rgba(255,255,255,.55);font-size:18px}
+.cell .v{color:rgba(255,255,255,.55);font-size:19px}
 .cell .chev{margin-left:12px;opacity:.45}
-.cell.focus{background:#f2f2f7;color:#000;transform:scale(1.03)}
+.cell.focus{background:#f2f2f7;color:#000;transform:scale(1.02)}
 .cell.focus .v{color:rgba(0,0,0,.55)}
-.cell.focus .chev{opacity:.6}
 .cell.focus .chev path{stroke:#000}
-.tog{width:56px;height:32px;border-radius:16px;background:#3a3a40;position:relative;transition:background .15s}
-.tog i{position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff;transition:transform .15s}
+.tog{width:60px;height:34px;border-radius:17px;background:#4a4a50;position:relative}
+.tog i{position:absolute;left:3px;top:3px;width:28px;height:28px;border-radius:14px;background:#fff;transition:transform .15s}
 .tog.on{background:#34c759}
-.tog.on i{transform:translateX(24px)}
-.bar{width:220px;height:8px;border-radius:4px;background:#3a3a40;position:relative;margin-left:14px}
-.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#0a84ff}
-.cell.focus .bar{background:#c7c7cc}
-.hint{position:absolute;left:80px;width:380px;bottom:40px;text-align:center;font-size:14px;line-height:1.5;color:rgba(255,255,255,.4)}
+.tog.on i{transform:translateX(26px)}
+.sbar{width:240px;height:8px;border-radius:4px;background:#4a4a50;position:relative;margin-left:14px}
+.sbar b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#0a84ff}
 </style></head><body><div id="stage">
 
-<div id="bg"></div><div class="shade"></div><div class="dim"></div>
-<div class="title"><div class="kicker" id="kicker"></div><h1 id="stitle"></h1><p id="ssub"></p></div>
-<div class="pill"><span class="w" id="weather"></span><span id="clock"></span></div>
-<div class="hello" id="greet"></div>
-<div class="hint2">↓ все приложения</div>
-<div class="grid"><div class="rows" id="rows"></div></div>
+<div class="room"><div class="ceil"></div><div class="win1"></div></div>
+
+<div id="badge" class="glass"><div class="clock" id="clock"></div><div class="wx t2" id="weather">Кишинёв</div></div>
+
+<div id="side" class="glass">
+ <div class="prof"><div class="ava">ДЭ</div><div class="nm">Дмитрий и Эмма<span class="t2" id="hello"></span></div></div>
+ <div id="sideNav"></div>
+ <div class="shead">Приложения</div>
+ <div id="sideApps"></div>
+</div>
+
+<div id="win" class="glass"><div id="wc">
+ <div class="bar">
+  <div class="url" data-nav data-act="remote"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg><span id="greet"></span></div>
+  <div class="srch" data-nav data-act="ytsearch"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>Поиск в YouTube</div>
+ </div>
+ <div class="sec">Избранное</div><div class="tiles" id="fav"></div>
+ <div class="sec">Все приложения</div><div class="tiles" id="all"></div>
+ <div class="sec">Быстрые действия</div><div class="chips" id="chips"></div>
+</div></div>
+
+<div id="player" class="glass">
+ <div class="pb" data-nav data-act="prev"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="#fff" d="M11 6v12L2.5 12zM21 6v12l-8.5-6z"/></svg></div>
+ <div class="pb" data-nav data-act="play"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="#fff" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></div>
+ <div class="pb" data-nav data-act="next"><svg width="30" height="30" viewBox="0 0 24 24"><path fill="#fff" d="M13 6v12l8.5-6zM3 6v12l8.5-6z"/></svg></div>
+ <div class="np"><div class="cover"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="2.5" y="4" width="19" height="13" rx="2.5"/><path d="M9 20.5h6" stroke-linecap="round"/></svg></div>
+  <div class="meta"><b id="npTitle">Телевизор LG</b><div class="vol"><i id="volBar" style="width:0%"></i></div></div><span class="t2" id="volTxt" style="font-size:19px;margin-left:18px"></span></div>
+ <div class="pb" data-nav data-act="voldown"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg></div>
+ <div class="pb" data-nav data-act="volup"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+ <div class="pb" data-nav data-act="mute"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg></div>
+</div>
+
+<div id="tools" class="glass"></div>
+
+<div id="pop" class="glass"><h3>Пульт на телефоне</h3><div class="addr" id="popAddr"></div><p>Открой этот адрес в Safari на iPhone.<br>«Поделиться» → «На экран Домой» — и пульт всегда под рукой.</p></div>
 
 <div id="settings">
- <div class="sleft"><div class="sicon"><svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12,2.5v3M12,18.5v3M2.5,12h3M18.5,12h3M5.3,5.3l2.1,2.1M16.6,16.6l2.1,2.1M5.3,18.7l2.1,-2.1M16.6,7.4l2.1,-2.1"/></svg></div>
-  <h2>Настройки</h2><p id="sver">Projector Home</p></div>
- <div class="sright"><div class="slist" id="slist"></div></div>
- <div class="hint">← → меняют значение, OK — выбрать<br>«Назад» — на главный экран</div>
+ <div class="sl"><div class="sicon"><svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12,2.5v3M12,18.5v3M2.5,12h3M18.5,12h3M5.3,5.3l2.1,2.1M16.6,16.6l2.1,2.1M5.3,18.7l2.1,-2.1M16.6,7.4l2.1,-2.1"/></svg></div>
+  <h2>Настройки</h2><p id="sver">Projector Home</p><div class="hint">← → меняют значение, OK — выбрать<br>«Назад» — на главный экран</div></div>
+ <div class="sr"><div class="slist" id="slist"></div></div>
 </div>
 
 </div>

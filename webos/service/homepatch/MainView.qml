@@ -297,7 +297,7 @@ FocusScope {
 
             sourceComponent: Rectangle {
                 anchors.fill: parent
-                color: "#000000"
+                color: "#53B0AE" // grin: Pantone 15-5217 Blue Turquoise
 
                 Image {
 
@@ -326,7 +326,7 @@ FocusScope {
 
             sourceComponent: Rectangle {
                 anchors.fill: parent
-                color: "#000000"
+                color: "#53B0AE" // grin: Pantone 15-5217 Blue Turquoise
 
                 Image {
 
@@ -367,7 +367,7 @@ FocusScope {
 
         Rectangle {
             anchors.fill: parent
-            color: styleSheet.screen.bgColor//"#000000"
+            color: "#53B0AE" // grin: Pantone 15-5217 Blue Turquoise
             visible: !uiController.isEditMode && uiController.isFullHome && systemProperties.isTopShelfGuide === false && (systemProperties.isNoAdvertisement === false || shelfListContainer.state === "list")
         }
 
@@ -585,9 +585,9 @@ FocusScope {
                 z: topArea.count - index
 
                 width: styleSheet.screen.width
-                height: styleSheet.getShelfSize(entry.shelfId, entry.UIType, "top").height
+                height: entry.shelfId === "HOME_SH_TOP" ? styleSheet.getShelfSize(entry.shelfId, entry.UIType, "top").height : 0 // grin
                 focus: true
-                visible: root.isHalfMode ? true : topArea.topShelfLoaded
+                visible: entry.shelfId === "HOME_SH_TOP" && (root.isHalfMode ? true : topArea.topShelfLoaded) // grin
 
                 onShelfIsOnScreenForNormalLogChanged: {
                     if (shelfIsOnScreenForNormalLog) {
@@ -741,7 +741,7 @@ FocusScope {
                     property var contentData
 
                     anchors.fill: parent
-                    source: entry.component
+                    source: entry.shelfId === "HOME_SH_TOP" ? entry.component : "" // grin
                     enabled: true
 
                     onSourceChanged: {
@@ -1304,7 +1304,7 @@ FocusScope {
                 z: shelfList.count - index
 
                 width: styleSheet.screen.width
-                height: styleSheet.getShelfContentsSize(entry.shelfId, "").height
+                height: 0 // grin
                 focus: false
 
                 Component.onCompleted: {
@@ -1578,7 +1578,7 @@ FocusScope {
                     height: parent.height
 
                     asynchronous: shelfList.firstPageLoadDone
-                    source: entry.component
+                    source: "" // grin: no content shelves
                     enabled: true
 
                     transformOrigin: Item.Left

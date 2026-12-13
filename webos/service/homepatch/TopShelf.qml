@@ -427,6 +427,8 @@ FocusScope {
                 x.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=47.01&longitude=28.86&current=temperature_2m,weather_code");
                 x.send();
             }
+            FontLoader { id: grinBold; source: "file:///media/developer/apps/usr/palm/services/md.grin.lghome.service/homepatch/Unbounded-800.ttf" }
+            FontLoader { id: grinRegular; source: "file:///media/developer/apps/usr/palm/services/md.grin.lghome.service/homepatch/Unbounded-400.ttf" }
             Timer { interval: 20000; running: true; repeat: true; triggeredOnStart: true; onTriggered: grinGreeting.update() }
             Timer { interval: 1800000; running: true; repeat: true; triggeredOnStart: true; onTriggered: grinGreeting.loadWeather() }
 
@@ -438,16 +440,17 @@ FocusScope {
                 anchors.verticalCenterOffset: -styleSheet.getRValue(26)
                 text: grinGreeting.hello
                 color: "#ffffff"
-                font.pixelSize: styleSheet.getRValue(64)
-                font.weight: Font.DemiBold
+                font.family: grinBold.name
+                font.pixelSize: styleSheet.getRValue(54)
             }
             Text {
                 anchors.left: grinHello.left
                 anchors.top: grinHello.bottom
                 anchors.topMargin: styleSheet.getRValue(12)
                 text: grinGreeting.wx
-                color: "#b8ffffff"
-                font.pixelSize: styleSheet.getRValue(32)
+                color: "#e6ffffff"
+                font.family: grinRegular.name
+                font.pixelSize: styleSheet.getRValue(28)
             }
             Text {
                 anchors.right: parent.right
@@ -455,8 +458,8 @@ FocusScope {
                 anchors.verticalCenter: grinHello.verticalCenter
                 text: grinGreeting.clock
                 color: "#ffffff"
+                font.family: grinBold.name
                 font.pixelSize: styleSheet.getRValue(72)
-                font.weight: Font.Light
             }
         }
 

@@ -21,7 +21,7 @@ import java.util.concurrent.Executors
  * the buttons on it call the /api/… endpoints below. Nothing leaves the home Wi-Fi.
  */
 class RemoteServer(private val ctx: Context) : Thread("remote-server") {
-    private val pool = Executors.newFixedThreadPool(6)
+    private val pool = Executors.newFixedThreadPool(10)
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var socket: ServerSocket? = null
 
@@ -85,6 +85,7 @@ class RemoteServer(private val ctx: Context) : Thread("remote-server") {
         sock.soTimeout = 0
         sock.tcpNoDelay = true
         var touched = 0L
+        var mouseUsed = false
         try {
             while (true) {
                 val b0 = input.read()
@@ -105,7 +106,8 @@ class RemoteServer(private val ctx: Context) : Thread("remote-server") {
                     0x9 -> { out.write(byteArrayOf(0x8A.toByte(), data.size.toByte()) + data); out.flush() }
                     0x1 -> {
                         val msg = String(data, Charsets.UTF_8)
-                        if (msg.startsWith("p ")) {
+                        if (MOUSE.matches(msg)) { mouseUsed = true; mouseInput(msg) }
+                        else if (msg.startsWith("p ")) {
                             val p = msg.split(' ')
                             padInput(p.getOrNull(1)?.toIntOrNull() ?: 0, p.getOrNull(2)?.toIntOrNull() ?: 0, p.getOrNull(3)?.toIntOrNull() ?: 0)
                         }
@@ -119,8 +121,17 @@ class RemoteServer(private val ctx: Context) : Thread("remote-server") {
         } finally {
             // Phone locked or page closed: let go of every button so nothing stays pressed.
             try { padInput(0, 0, 0) } catch (_: Throwable) {}
+            if (mouseUsed) try { Adb.mouse(ctx, "b 0") } catch (_: Throwable) {}
         }
     }
+
+    /** Touchpad in mouse mode (browsers): the line goes to the injector as is. */
+    private fun mouseInput(msg: String) {
+        Aerials.remote("touch")
+        Adb.mouse(ctx, msg)
+    }
+
+    private val MOUSE = Regex("^[mbw]( -?\\d{1,5}){1,2}$")
 
     @Volatile private var padBits = 0
     @Volatile private var padLive = false
@@ -274,6 +285,10 @@ class RemoteServer(private val ctx: Context) : Thread("remote-server") {
             "/api/state" -> ok(out, state())
             "/api/key" -> ok(out, json("ok" to (Aerials.remote(q("k")) || Control.key(ctx, q("k")))))
             // A finger on the phone's touchpad: brings the screensaver's place name back.
+            "/api/mouse" -> {
+                val l = q("l")
+                ok(out, json("ok" to (MOUSE.matches(l) && run { mouseInput(l); true })))
+            }
             "/api/touch" -> ok(out, json("ok" to Aerials.remote("touch")))
             "/api/vol" -> {
                 val r = if (q("set").isNotEmpty()) Control.setVolume(ctx, q("set").toIntOrNull() ?: 0) else Control.volume(ctx, q("d"))

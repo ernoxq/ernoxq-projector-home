@@ -80,6 +80,9 @@ object Adb {
     fun chars(ctx: Context, text: String): Boolean =
         writeLive(ctx, "t " + java.net.URLEncoder.encode(text, "UTF-8"))
 
+    /** The phone touchpad as a mouse: `m dx dy`, `b buttons` or `w n`, see [KeyServer.Mouse]. */
+    fun mouse(ctx: Context, line: String): Boolean = writeLive(ctx, line)
+
     @Volatile private var padUsedAt = 0L
 
     /** The phone gamepad's whole state (buttons as bits, stick x/y), see [KeyServer.Pad]. */
@@ -113,7 +116,7 @@ object Adb {
                 // Start the fast injector from this app's own APK. If it can't start on this firmware,
                 // fall back to a loop that reads the same key codes and uses the standard `input` tool.
                 val apk = ctx.applicationInfo.sourceDir
-                it.write("CLASSPATH=$apk app_process / ${KeyServer::class.java.name} || while read k; do input keyevent \$k; done\n")
+                it.write("CLASSPATH=$apk app_process / ${KeyServer::class.java.name} || while read k; do case \$k in *[!0-9]*) ;; *) input keyevent \$k;; esac; done\n")
             } ?: return false
             s.write("$line\n")
             liveUsedAt = android.os.SystemClock.elapsedRealtime()

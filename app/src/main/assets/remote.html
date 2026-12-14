@@ -67,6 +67,10 @@ svg{display:block}
 .songpill .ic{width:26px;height:26px;border-radius:50%;background:#FF375F;display:flex;align-items:center;justify-content:center}
 .songpill.off .ic{background:rgba(255,255,255,.2)}
 .pad.yt .hint{opacity:0!important}
+.mpill{position:absolute;left:16px;top:16px;height:36px;padding:0 13px 0 10px;border-radius:18px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);color:#8E8E93;font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px;z-index:2;transition:background .2s,color .2s}
+.mpill svg{stroke:currentColor}
+.mpill.on{background:#F5F5F7;color:#1C1C1E}
+.pad.mouse .edge{display:none}
 /* ---------- control center (iOS style) ---------- */
 .cc{position:fixed;inset:0;z-index:10;background:rgba(14,14,16,.72);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);opacity:0;pointer-events:none;transition:opacity .28s ease;will-change:opacity;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 .cc.show{opacity:1;pointer-events:auto}
@@ -167,6 +171,7 @@ svg{display:block}
     <div class="toast" id="toast"></div>
     <button class="songpill" id="songpill" onclick="toggleCard()" aria-label="Песня на заставке"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="#fff"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg></span><span id="songlbl">Скрыть песню</span></button>
     <button class="ytpill" id="ytpill" onclick="openYtSearch()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>Поиск в YouTube</button>
+    <button class="mpill" id="mpill" onclick="toggleMouse()" aria-label="Режим мыши"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M5 3l14 7-6 1.8L10 18z"/></svg><span>Мышь</span></button>
     <div class="hint" id="hint">Свайп — двигаться · касание — выбрать<br>Двумя пальцами вверх/вниз — громкость</div>
   </div>
 
@@ -295,7 +300,81 @@ function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');cle
 function pulse(el){el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 function step(dir){key(dir);pulse(pad.querySelector('.edge.'+dir));$('hint').style.opacity=0}
 function pos(e){const r=pad.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+/* ---------- mouse mode: the touchpad drives a real mouse arrow on the projector (browsers) ---------- */
+const BROWSERS=['browser','chrome','firefox','mozilla','opera','puffin','tvbro','kiwi','vivaldi','emmx','duckduckgo','brave','webview','.bro'];
+let mouse=false,mouseOver=null,mouseFg='',mws=null,mq=[],mdx=0,mdy=0,mraf=0,mlx=0,mly=0,mlt=0,mbtn=0,wheelY=0;
+function isBrowser(fg){fg=(fg||'').toLowerCase();return BROWSERS.some(b=>fg.indexOf(b)>=0)}
+const HINT_KEYS='Свайп — двигаться · касание — выбрать<br>Двумя пальцами вверх/вниз — громкость';
+const HINT_MOUSE='Води пальцем — мышь · касание — клик<br>Двумя пальцами — прокрутка · удержать — перетащить';
+function setMouse(on){
+  if(on===mouse)return;mouse=on;
+  pad.classList.toggle('mouse',on);$('mpill').classList.toggle('on',on);
+  $('hint').innerHTML=on?HINT_MOUSE:HINT_KEYS;$('hint').style.opacity='';
+  if(on)mconnect();else mclose();
+}
+function toggleMouse(){mouseOver=!mouse;setMouse(mouseOver);toast(mouse?'Мышь':'Стрелки')}
+function autoMouse(fg){if(fg!==mouseFg){mouseFg=fg;mouseOver=null}setMouse(mouseOver!==null?mouseOver:isBrowser(fg))}
+function mconnect(){
+  if(mws||!mouse||document.hidden)return;
+  try{mws=new WebSocket('ws://'+location.host+'/pad/ws')}catch(e){mws=null;return}
+  const w=mws;
+  w.onopen=()=>{const q=mq;mq=[];q.forEach(l=>w.send(l))};
+  w.onclose=()=>{if(mws===w){mws=null;setTimeout(mconnect,800)}};
+  w.onerror=()=>{try{w.close()}catch(e){}};
+}
+function mclose(){const w=mws;mws=null;mq=[];if(w)try{w.close()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){msend('b 0');mclose()}else if(mouse)mconnect()});
+window.addEventListener('pagehide',mclose);
+function msend(l){
+  if(mws&&mws.readyState===1)mws.send(l);
+  else if(l[0]!=='m'){if(mws&&mws.readyState===0)mq.push(l);else fetch('/api/mouse?l='+encodeURIComponent(l)).catch(()=>{})}
+  else{mconnect()}
+}
+function mframe(){mraf=0;const x=Math.trunc(mdx),y=Math.trunc(mdy);if(x||y){mdx-=x;mdy-=y;msend('m '+x+' '+y)}}
+function mmove(e){
+  const now=performance.now(),dt=Math.max(4,now-mlt),dx=e.clientX-mlx,dy=e.clientY-mly;
+  mlx=e.clientX;mly=e.clientY;mlt=now;
+  // Slow finger = precise, fast flick = crosses the whole screen.
+  const v=Math.hypot(dx,dy)/dt,g=1.6+1.9*Math.min(v,2);
+  mdx+=dx*g;mdy+=dy*g;if(!mraf)mraf=requestAnimationFrame(mframe);
+}
 pad.addEventListener('pointerdown',e=>{
+  if(!mouse)return;
+  pad.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);
+  if(pts.size===2){two=true;clearTimeout(longT);if(mbtn){mbtn=0;msend('b 0')}wheelY=[...pts.values()].reduce((a,p)=>a+p.clientY,0)/2;return}
+  if(pts.size>2)return;
+  two=false;pad.classList.add('touch');mconnect();
+  const [x,y]=pos(e);glow.style.transform='translate('+x+'px,'+y+'px)';
+  sx=mlx=e.clientX;sy=mly=e.clientY;t0=mlt=performance.now();moved=false;
+  clearTimeout(longT);
+  longT=setTimeout(()=>{if(!moved&&!two){mbtn=1;msend('b 1');toast('Зажато');if(navigator.vibrate)navigator.vibrate(15)}},550);
+});
+pad.addEventListener('pointermove',e=>{
+  if(!mouse)return;
+  if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);
+  if(two){
+    const y=[...pts.values()].reduce((a,p)=>a+p.clientY,0)/pts.size;
+    // Like an iPhone: fingers up, the page goes down.
+    while(Math.abs(y-wheelY)>=18){const up=y<wheelY;msend('w '+(up?-1:1));wheelY+=up?-18:18;moved=true}
+    return;
+  }
+  const [x,yy]=pos(e);glow.style.transform='translate('+x+'px,'+yy+'px)';
+  if(!moved&&Math.hypot(e.clientX-sx,e.clientY-sy)>7){moved=true;if(!mbtn)clearTimeout(longT);$('hint').style.opacity=0}
+  if(moved)mmove(e);else{mlx=e.clientX;mly=e.clientY;mlt=performance.now()}
+});
+function mup(e){
+  if(!mouse)return;
+  if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+  if(pts.size>0)return;
+  clearTimeout(longT);pad.classList.remove('touch');
+  if(mbtn){mbtn=0;msend('b 0')}
+  else if(!two&&!moved&&performance.now()-t0<350){msend('b 1');msend('b 0');const r=$('ring');const [x,y]=pos(e);r.style.left=x+'px';r.style.top=y+'px';pulse(r);$('hint').style.opacity=0}
+  two=false;
+}
+pad.addEventListener('pointerup',mup);pad.addEventListener('pointercancel',mup);
+
+pad.addEventListener('pointerdown',e=>{
+  if(mouse)return;
   pad.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);
   if(pts.size===2){two=true;clearTimeout(longT);vy=[...pts.values()].reduce((a,p)=>a+p.clientY,0)/2;return}
   if(pts.size>2)return;
@@ -306,6 +385,7 @@ pad.addEventListener('pointerdown',e=>{
   longT=setTimeout(()=>{if(!moved&&!axis&&!two){key('menu');toast('Меню');moved=true}},650);
 });
 pad.addEventListener('pointermove',e=>{
+  if(mouse)return;
   if(!pts.has(e.pointerId))return;pts.set(e.pointerId,e);
   if(two){
     const y=[...pts.values()].reduce((a,p)=>a+p.clientY,0)/pts.size;
@@ -319,6 +399,7 @@ pad.addEventListener('pointermove',e=>{
   if(axis==='y'&&Math.abs(dy)>=STEP){step(dy>0?'down':'up');oy+=Math.sign(dy)*STEP;ox=e.clientX;moved=true}
 });
 function up(e){
+  if(mouse)return;
   if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
   if(pts.size>0)return;
   clearTimeout(longT);pad.classList.remove('touch');
@@ -374,6 +455,7 @@ const kbar=$('kbar'),kin=$('kin');
 let kbarOpen=false,dismissedAt=0,liveT=null,editing=false,kmode='field';
 $('ytpill').addEventListener('pointerdown',e=>e.stopPropagation());
 $('songpill').addEventListener('pointerdown',e=>e.stopPropagation());
+$('mpill').addEventListener('pointerdown',e=>e.stopPropagation());
 function openYtSearch(){kmode='yt';kin.value='';kin.placeholder='Поиск в YouTube';kbarOpen=true;kbar.classList.add('show');kin.focus()}
 function showKbar(text){if(kbarOpen)return;kbarOpen=true;if(!editing)kin.value=text||'';kbar.classList.add('show');try{kin.focus()}catch(e){}}
 function hideKbar(byUser){kbarOpen=false;editing=false;kbar.classList.remove('show');kin.blur();if(byUser)dismissedAt=Date.now();kmode='field';kin.placeholder='Нажми и печатай'}
@@ -405,6 +487,7 @@ function refresh(){
     else if(!s.typing&&kbarOpen&&!editing&&kmode!=='yt')hideKbar(false);
     $('songpill').classList.toggle('show',!!s.aerial&&!kbarOpen);
     if(s.version)setText('upst',s.updateStatus||('Версия '+s.version));
+    autoMouse(s.fg||'');
     const yt=!!(s.fg&&s.fg.indexOf('youtube')>=0)&&!kbarOpen;$('ytpill').classList.toggle('show',yt);pad.classList.toggle('yt',yt);
     const m=s.media;
     setText('tt',m?m.title:'Ничего не играет');
